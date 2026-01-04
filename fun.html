@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Metrics Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 40px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .input-section h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .results-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .bmi-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .bmi-card h2 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .bmi-value {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .bmi-category {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .chart-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .donut-chart {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+        }
+
+        .donut-chart svg {
+            transform: rotate(-90deg);
+        }
+
+        .donut-chart circle {
+            transition: stroke-dashoffset 1s ease-in-out;
+        }
+
+        .chart-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .chart-label {
+            margin-top: 10px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 968px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Health Metrics Dashboard</h1>
+            <p>Track your health vitals and BMI</p>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <h2>Enter Your Details</h2>
+                <div class="input-group">
+                    <label for="age">Age (years)</label>
+                    <input type="number" id="age" placeholder="e.g., 25">
+                </div>
+                <div class="input-group">
+                    <label for="weight">Weight (kg)</label>
+                    <input type="number" id="weight" placeholder="e.g., 70">
+                </div>
+                <div class="input-group">
+                    <label for="height">Height (cm)</label>
+                    <input type="number" id="height" placeholder="e.g., 170">
+                </div>
+                <div class="input-group">
+                    <label for="water">Water Intake (liters/day)</label>
+                    <input type="number" step="0.1" id="water" placeholder="e.g., 2.5">
+                </div>
+                <div class="input-group">
+                    <label for="steps">Steps (per day)</label>
+                    <input type="number" id="steps" placeholder="e.g., 8000">
+                </div>
+                <div class="input-group">
+                    <label for="bp">Blood Pressure (Systolic)</label>
+                    <input type="number" id="bp" placeholder="e.g., 120">
+                </div>
+                <div class="input-group">
+                    <label for="sugar">Blood Sugar (mg/dL)</label>
+                    <input type="number" id="sugar" placeholder="e.g., 100">
+                </div>
+                <button class="calculate-btn" onclick="calculate()">Calculate Health Metrics</button>
+            </div>
+
+            <div class="results-section">
+                <div class="bmi-card" id="bmiCard">
+                    <h2>Body Mass Index (BMI)</h2>
+                    <div class="bmi-value" id="bmiValue">--</div>
+                    <div class="bmi-category" id="bmiCategory">Enter your details</div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Water Intake</h3>
+                        <div class="donut-chart">
+                            <svg width="150" height="150">
+                                <circle cx="75" cy="75" r="60" fill="none" stroke="#e0e0e0" stroke-width="15"/>
+                                <circle id="waterCircle" cx="75" cy="75" r="60" fill="none" stroke="#4FC3F7" stroke-width="15" stroke-dasharray="377" stroke-dashoffset="377"/>
+                            </svg>
+                            <div class="chart-value" id="waterValue">0L</div>
+                        </div>
+                        <div class="chart-label">Goal: 3L/day</div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Daily Steps</h3>
+                        <div class="donut-chart">
+                            <svg width="150" height="150">
+                                <circle cx="75" cy="75" r="60" fill="none" stroke="#e0e0e0" stroke-width="15"/>
+                                <circle id="stepsCircle" cx="75" cy="75" r="60" fill="none" stroke="#FFA726" stroke-width="15" stroke-dasharray="377" stroke-dashoffset="377"/>
+                            </svg>
+                            <div class="chart-value" id="stepsValue">0</div>
+                        </div>
+                        <div class="chart-label">Goal: 10,000/day</div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Blood Pressure</h3>
+                        <div class="donut-chart">
+                            <svg width="150" height="150">
+                                <circle cx="75" cy="75" r="60" fill="none" stroke="#e0e0e0" stroke-width="15"/>
+                                <circle id="bpCircle" cx="75" cy="75" r="60" fill="none" stroke="#EF5350" stroke-width="15" stroke-dasharray="377" stroke-dashoffset="377"/>
+                            </svg>
+                            <div class="chart-value" id="bpValue">0</div>
+                        </div>
+                        <div class="chart-label">Optimal: 120 mmHg</div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Blood Sugar</h3>
+                        <div class="donut-chart">
+                            <svg width="150" height="150">
+                                <circle cx="75" cy="75" r="60" fill="none" stroke="#e0e0e0" stroke-width="15"/>
+                                <circle id="sugarCircle" cx="75" cy="75" r="60" fill="none" stroke="#AB47BC" stroke-width="15" stroke-dasharray="377" stroke-dashoffset="377"/>
+                            </svg>
+                            <div class="chart-value" id="sugarValue">0</div>
+                        </div>
+                        <div class="chart-label">Normal: 70-100 mg/dL</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            const age = parseFloat(document.getElementById('age').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const water = parseFloat(document.getElementById('water').value);
+            const steps = parseFloat(document.getElementById('steps').value);
+            const bp = parseFloat(document.getElementById('bp').value);
+            const sugar = parseFloat(document.getElementById('sugar').value);
+
+            if (!weight || !height) {
+                alert('Please enter at least weight and height to calculate BMI');
+                return;
+            }
+
+            // Calculate BMI
+            const heightM = height / 100;
+            const bmi = (weight / (heightM * heightM)).toFixed(1);
+            
+            let category = '';
+            if (bmi < 18.5) category = 'Underweight';
+            else if (bmi < 25) category = 'Normal';
+            else if (bmi < 30) category = 'Overweight';
+            else category = 'Obese';
+
+            document.getElementById('bmiValue').textContent = bmi;
+            document.getElementById('bmiCategory').textContent = category;
+
+            // Update charts
+            if (water) updateChart('water', water, 3, water + 'L');
+            if (steps) updateChart('steps', steps, 10000, steps.toLocaleString());
+            if (bp) updateChart('bp', bp, 180, bp);
+            if (sugar) updateChart('sugar', sugar, 200, sugar);
+        }
+
+        function updateChart(type, value, max, displayValue) {
+            const circumference = 377;
+            const percentage = Math.min((value / max) * 100, 100);
+            const offset = circumference - (circumference * percentage) / 100;
+
+            document.getElementById(type + 'Circle').style.strokeDashoffset = offset;
+            document.getElementById(type + 'Value').textContent = displayValue;
+        }
+    </script>
+</body>
+</html>
